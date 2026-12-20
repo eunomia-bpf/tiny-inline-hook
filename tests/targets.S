@@ -44,6 +44,22 @@ jumped:
 function target_bad
     ud2
     ret
+function target_internal
+    jmp 1f
+1:  nop
+    nop
+    nop
+    ret
+function target_getpc
+    call 1f
+1:  popq %rax
+    ret
+function target_park
+    pushq %rbp
+    movq %rsp,%rbp
+    call wait_body
+    popq %rbp
+    ret
 function target_recurse
     pushq %rbp
     movq %rsp,%rbp

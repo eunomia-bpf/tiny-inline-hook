@@ -2,6 +2,12 @@
 .hidden tih_entry, tih_return, tih_enter, tih_leave
 .hidden tih_state_size, tih_xsave, tih_mask_lo, tih_mask_hi
 
+.macro restore reg
+    popq %\reg
+    .cfi_adjust_cfa_offset -8
+    .cfi_restore %\reg
+.endm
+
 /* The generated entry stub reserves 136 bytes below rsp and pushes r11.
  * All original red-zone bytes are untouched. The spare slot holds the resume PC.
  * Context fields match the push order below. */
@@ -80,25 +86,34 @@
 4:
     movq %r12, %rsp
     .cfi_def_cfa %rsp, (272 + 8 * (1 - \entry))
-    popq %r15
-    popq %r14
-    popq %r13
-    popq %r12
-    popq %rbp
-    popq %rbx
-    popq %r10
-    popq %r9
-    popq %r8
-    popq %rdi
-    popq %rsi
-    popq %rdx
-    popq %rcx
-    popq %rax
+    restore r15
+    restore r14
+    restore r13
+    restore r12
+    restore rbp
+    restore rbx
+    restore r10
+    restore r9
+    restore r8
+    restore rdi
+    restore rsi
+    restore rdx
+    restore rcx
+    restore rax
     popfq
-    popq %r11
+    .cfi_adjust_cfa_offset -8
+    restore r11
     leaq (136 + 8 * (1 - \entry))(%rsp), %rsp
     .cfi_def_cfa %rsp, 8
-    jmp *(-136 - 8 * (1 - \entry))(%rsp)
+.if \entry
+    jmp *-136(%rsp)
+.else
+    /* A real return does not require an indirect-branch landing pad at the
+     * caller's continuation. This writes only the consumed return-address slot. */
+    pushq -144(%rsp)
+    .cfi_adjust_cfa_offset 8
+    ret
+.endif
     .cfi_endproc
 .size \name, .-\name
 .endm
