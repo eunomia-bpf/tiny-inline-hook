@@ -43,6 +43,7 @@ installation or an application-provided safe point. This prototype does not
 provide concurrent live patching, thread suspension, signal-handler installation,
 or atomic multi-instruction patch guarantees. Executing management code on the
 page being patched is unsupported. Initialize before installing allocator hooks.
+Only one active hook per target entry is supported; a duplicate returns `-EBUSY`.
 
 The hook path saves GPRs, flags, the 128-byte red zone, and enabled extended CPU
 state using XSAVE/XRSTOR, with FXSAVE/FXRSTOR on older CPUs. It has no allocations,

@@ -83,6 +83,9 @@ done:
 int tih_init(void *near_address) {
     if (!near_address) return -EINVAL;
     if (pool) return 0;
+    /* Resolve the errno accessor before any signal/hot-path invocation. */
+    volatile int *errno_slot = &errno;
+    (void)*errno_slot;
     long ps = sysconf(_SC_PAGESIZE);
     if (ps <= 0 || (ps & (ps - 1))) return -ENOTSUP;
     page_size = (size_t)ps;
